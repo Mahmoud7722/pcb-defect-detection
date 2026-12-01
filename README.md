@@ -1,5 +1,7 @@
 # PCB Surface Defect Detection (YOLO26m + ONNX + Streamlit)
 
+**[Live Demo](https://pcb-defect-detection-75vdp7659hfhgsagudra5a.streamlit.app/)**
+
 Automated optical inspection for Printed Circuit Boards (PCBs) using **YOLO26m** trained on the **DsPCBSD+** dataset, exported to **ONNX** for fast and lightweight inference, and deployed through an interactive **Streamlit** web application for board-level Pass/Fail verification and zoomed-in defect inspection.
 
 ## Overview
@@ -68,6 +70,18 @@ Evaluated on 2,051 validation images (4,092 instances) using `best.pt`:
 | :---: | :---: |
 | ![Confusion Matrix](assets/confusion_matrix_normalized.png) | ![F1 Curve](assets/BoxF1_curve.png) |
 
+## Error Analysis
+
+The weakest classes are **Conductor Scratch (CS)** and **Conductor Foreign Object (CFO)**, with mAP@0.5 of 0.731 and 0.720 against 0.843 overall. The normalized confusion matrix shows that this is mainly a false-positive problem rather than a missed-detection one: 94% of CS and 84% of CFO instances are detected correctly (only 5% and 6% are missed as background), but CS alone accounts for 36% of all background false positives, followed by Spur (19%), CFO (12%) and Mouse Bite (10%).
+
+The remaining CFO errors are small confusions with Mouse Bite (3%), Open Circuit (2%) and Base Material Foreign Object (2%). A likely cause is that thin or low-contrast scratch-like and foreign-object patterns resemble normal copper traces and board texture, so the model fires on background regions.
+
+Spur and Mouse Bite detect well at IoU 0.5 (0.850 and 0.816) but drop to 0.393 and 0.390 at mAP@0.5:0.95, which suggests imprecise box localization on small edge defects.
+
+Failure examples are shown in the **Model Performance** tab of the [live demo](https://pcb-defect-detection-75vdp7659hfhgsagudra5a.streamlit.app/).
+
+**Possible improvements:** per-class confidence thresholds tuned from the F1-confidence curve, hard-negative mining on background regions for CS, and higher input resolution or tiling for small defects.
+
 ## Project Structure
 
 ```text
@@ -94,6 +108,7 @@ pcb-defect-detection/
 
 ```bash
 git clone https://github.com/Mahmoud7722/pcb-defect-detection.git
+cd pcb-defect-detection
 ```
 
 2. **Create and activate a virtual environment (recommended):**
@@ -136,7 +151,9 @@ python -m src.visualize_results
 
 ## Deployment (Streamlit Community Cloud)
 
-This repository is ready for deployment on **Streamlit Community Cloud**:
+The app is deployed on **Streamlit Community Cloud**: [Live Demo](https://pcb-defect-detection-75vdp7659hfhgsagudra5a.streamlit.app/).
+
+To deploy your own copy:
 
 * `requirements.txt` contains the required Python packages (`ultralytics`, `onnxruntime`, `opencv-python-headless`, `streamlit`, etc.).
 * `packages.txt` includes required Linux system libraries (e.g., `libgl1`, `libglib2.0-0`) for OpenCV.
