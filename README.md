@@ -93,8 +93,7 @@ pcb-defect-detection/
 1. **Clone the repository:**
 
 ```bash
-git clone https://github.com/<your-username>/pcb-defect-detection.git
-cd pcb-defect-detection
+git clone https://github.com/Mahmoud7722/pcb-defect-detection.git
 ```
 
 2. **Create and activate a virtual environment (recommended):**
